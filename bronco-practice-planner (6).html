@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bronco Braves — Practice Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Karla', sans-serif; background: #f2f4f6; min-height: 100vh; padding: 22px 16px; }
+
+  .label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #5b6770; display: block; margin-bottom: 4px; }
+
+  input, textarea, select {
+    font-family: 'Karla', sans-serif;
+    font-size: 13px;
+    color: #25282a;
+    border: 1.5px solid #dde0e3;
+    border-radius: 7px;
+    padding: 6px 10px;
+    outline: none;
+    background: #fff;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  textarea { resize: none; }
+
+  button { font-family: 'Karla', sans-serif; cursor: pointer; }
+
+  /* Layout */
+  #app { max-width: 1100px; margin: 0 auto; }
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .header-icon { width: 44px; height: 44px; background: #0057b8; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .header-title { font-weight: 800; font-size: 21px; color: #25282a; }
+  .header-sub { font-size: 12px; color: #5b6770; font-weight: 600; }
+
+  .main-grid { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+
+  /* Panels */
+  .panel { background: #fff; border-radius: 12px; padding: 14px; border: 1.5px solid #dde0e3; }
+  .panel-title { font-weight: 800; font-size: 11px; color: #25282a; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1.2px; }
+  .left-col { display: flex; flex-direction: column; gap: 14px; }
+
+  /* Coach cards */
+  .coach-card { border-radius: 8px; padding: 7px 10px; border: 1.5px solid #dde0e3; background: #f7f8f9; }
+  .coach-card.assigned { background: #e6f0fb; border-color: #0057b8; }
+  .coach-card-inner { display: flex; align-items: center; gap: 6px; }
+  .coach-avatar { width: 28px; height: 28px; border-radius: 50%; background: #c1c6c8; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .coach-avatar.assigned { background: #0057b8; }
+  .coach-fields { flex: 1; min-width: 0; }
+  .coach-fields input { border: none; background: transparent; padding: 0; font-size: 13px; font-weight: 700; width: 100%; }
+  .coach-fields input.role { font-size: 11px; color: #5b6770; font-weight: 400; margin-top: 1px; }
+  .coach-check { font-size: 10px; color: #0057b8; font-weight: 800; flex-shrink: 0; }
+  .icon-btn { background: none; border: none; color: #c1c6c8; font-size: 15px; padding: 0; line-height: 1; font-weight: 700; flex-shrink: 0; }
+  .coach-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+
+  .add-coach-form { display: flex; flex-direction: column; gap: 5px; }
+  .add-coach-form input { font-size: 12px; padding: 5px 9px; }
+  .btn-primary { background: #0057b8; color: #fff; border: none; border-radius: 7px; padding: 7px; font-weight: 700; font-size: 12px; }
+  .btn-dark { background: #25282a; color: #fff; border: none; border-radius: 8px; padding: 6px 14px; font-weight: 700; font-size: 13px; }
+
+  /* Player rows */
+  .player-row { display: flex; align-items: center; gap: 7px; border: 1.5px solid #dde0e3; border-radius: 8px; padding: 5px 8px; background: #fff; cursor: grab; transition: all 0.12s; }
+  .player-row.absent { opacity: 0.5; cursor: not-allowed; background: #f7f7f7; border-color: #e0e3e6; }
+  .player-row.assigned { background: #ddeeff; border-color: #0057b8; }
+  .player-number { font-size: 10px; font-weight: 800; color: #c1c6c8; width: 22px; text-align: right; flex-shrink: 0; }
+  .player-name { font-size: 13px; font-weight: 700; flex: 1; color: #25282a; }
+  .player-name.absent { text-decoration: line-through; color: #aaa; }
+  .player-check { font-size: 10px; color: #0057b8; font-weight: 800; }
+  .roster-list { display: flex; flex-direction: column; gap: 5px; }
+  .roster-footer { margin-top: 12px; padding: 8px 10px; background: #f4f5f6; border-radius: 8px; font-size: 11px; color: #5b6770; line-height: 1.7; }
+  .roster-footer strong { color: #25282a; }
+  .roster-footer span { color: #0057b8; font-weight: 700; }
+
+  /* Rotation tabs */
+  .rotation-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tab-group { display: flex; }
+  .tab-btn { background: #fff; color: #25282a; border: 1.5px solid #dde0e3; border-radius: 8px; padding: 6px 13px; font-weight: 700; font-size: 13px; }
+  .tab-btn.active { background: #0057b8; color: #fff; border-color: #0057b8; }
+  .tab-btn.has-del { border-radius: 8px 0 0 8px; }
+  .tab-del { background: #f4f5f6; color: #5b6770; border: 1.5px solid #dde0e3; border-left: none; border-radius: 0 8px 8px 0; padding: 6px 9px; font-weight: 700; font-size: 13px; }
+  .tab-del.active { background: #004fa3; color: #fff; border-color: #0057b8; }
+
+  .label-row { display: flex; align-items: center; gap: 8px; }
+  .label-row span.tag { font-size: 10px; font-weight: 700; color: #5b6770; text-transform: uppercase; letter-spacing: 1px; }
+  .label-row input { width: 200px; font-weight: 700; padding: 4px 10px; }
+  .assign-count { font-size: 12px; color: #c1c6c8; margin-left: 4px; }
+
+  /* Station grid */
+  .station-grid { display: grid; gap: 14px; }
+
+  /* Station card */
+  .station-card { background: #fff; border: 2px solid #dde0e3; border-radius: 12px; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .station-card.drag-over { box-shadow: 0 0 0 4px var(--light); }
+  .station-header { padding: 11px 14px; display: flex; align-items: center; gap: 8px; }
+  .station-num { background: rgba(255,255,255,0.18); border-radius: 6px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 13px; flex-shrink: 0; }
+  .station-header input { background: transparent; border: none; color: #fff; font-weight: 700; font-size: 15px; flex: 1; min-width: 0; padding: 0; }
+  .station-remove { background: rgba(255,255,255,0.15); border: none; border-radius: 5px; color: rgba(255,255,255,0.8); font-size: 15px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700; }
+  .station-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* Coach slots in station */
+  .coaches-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .btn-add-coach { color: #fff; border: none; border-radius: 5px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
+  .coach-slots { display: flex; flex-direction: column; gap: 7px; }
+  .coach-slot { background: #fafbfc; border: 1.5px solid #dde0e3; border-radius: 8px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; }
+  .coach-slot-top { display: flex; align-items: center; gap: 6px; }
+  .coach-slot select { flex: 1; font-size: 12px; padding: 5px 8px; border-radius: 6px; }
+  .coach-slot input.coach-role-input { font-size: 11px; padding: 4px 8px; border-radius: 6px; font-style: italic; border-color: #e8eaec; }
+
+  /* Drop zone */
+  .drop-zone { min-height: 44px; border-radius: 8px; padding: 6px 8px; display: flex; flex-wrap: wrap; gap: 5px; align-items: flex-start; }
+  .drop-zone-empty { color: #bbb; font-size: 12px; font-style: italic; align-self: center; }
+  .player-chip { border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; color: #fff; }
+  .player-chip button { background: none; border: none; color: rgba(255,255,255,0.65); font-size: 15px; padding: 0; line-height: 1; cursor: pointer; }
+
+  /* Add station tile */
+  .add-station-tile { background: #fff; border: 2px dashed #c1c6c8; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 13px; color: #5b6770; cursor: pointer; min-height: 80px; transition: border-color 0.15s, color 0.15s; }
+  .add-station-tile:hover { border-color: #0057b8; color: #0057b8; }
+
+  /* Status banners */
+  .banner { border-radius: 8px; padding: 9px 14px; font-size: 12px; }
+  .banner-warn { background: #fff8e1; border: 1.5px solid #f5c518; color: #7a5c00; }
+  .banner-ok   { background: #e8f5e9; border: 1.5px solid #81c784; color: #2e7d32; }
+
+  .right-col { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Timing bar */
+  .timing-bar {
+    background: #fff;
+    border: 1.5px solid #dde0e3;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .timing-segment {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-right: 1.5px solid #e8eaec;
+  }
+  .timing-segment:first-child { padding-left: 0; }
+  .timing-segment:last-child { border-right: none; }
+  .timing-icon { font-size: 16px; flex-shrink: 0; }
+  .timing-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #5b6770; white-space: nowrap; }
+  .timing-input-wrap { display: flex; align-items: center; gap: 4px; }
+  .timing-input {
+    width: 52px !important;
+    text-align: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: #25282a;
+    border: 1.5px solid #dde0e3;
+    border-radius: 6px;
+    padding: 4px 6px !important;
+  }
+  .timing-unit { font-size: 11px; color: #5b6770; font-weight: 600; white-space: nowrap; }
+  .timing-total {
+    margin-left: auto;
+    background: #0057b8;
+    color: #fff;
+    border-radius: 8px;
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .timing-total-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+  .timing-total-value { font-size: 20px; font-weight: 800; white-space: nowrap; }
+  .timing-total-sub { font-size: 10px; opacity: 0.75; white-space: nowrap; line-height: 1.4; }
+  /* Print button */
+  .btn-print { background: #25282a; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .btn-print:hover { background: #0057b8; }
+
+  @media print {
+    body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    #app { display: none !important; }
+    #print-output { display: block !important; }
+    @page { margin: 0.45in 0.5in; size: letter portrait; }
+  }
+  #print-output {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+  }
+
+  /* ── PRINT DOCUMENT STYLES ── */
+  .pg {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10pt;
+    color: #111;
+    line-height: 1.45;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Header */
+  .pg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid #111;
+    padding-bottom: 7pt;
+    margin-bottom: 10pt;
+  }
+  .pg-head h1 {
+    font-size: 18pt;
+    font-weight: 900;
+    margin: 0 0 2pt;
+    line-height: 1.1;
+    letter-spacing: -0.3px;
+  }
+  .pg-head .sub  { font-size: 9pt; color: #555; margin: 0; }
+  .pg-head-right { text-align: right; }
+  .pg-head-right .tot { font-size: 18pt; font-weight: 900; line-height: 1.1; }
+  .pg-head-right .tot-sub { font-size: 8.5pt; color: #555; margin-top: 2pt; }
+
+  /* Rotation block */
+  .pg-rot { margin-bottom: 9pt; }
+
+  /* Rotation header bar */
+  .pg-rot-head {
+    background: #111;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5pt 10pt;
+  }
+  .pg-rot-head .rname { font-weight: 900; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.5px; }
+  .pg-rot-head .rtime { font-size: 9pt; opacity: 0.8; }
+
+  /* Station columns */
+  .pg-stations {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    border: 1pt solid #bbb;
+    border-top: none;
+  }
+  .pg-st {
+    display: table-cell;
+    padding: 8pt 11pt;
+    border-right: 1pt solid #bbb;
+    vertical-align: top;
+    width: 33.33%;
+  }
+  .pg-st:last-child { border-right: none; }
+
+  /* Station name */
+  .pg-st-name {
+    font-size: 10pt;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding-bottom: 4pt;
+    margin-bottom: 5pt;
+    border-bottom: 1.5pt solid #111;
+  }
+
+  /* Content lines */
+  .pg-line { font-size: 10pt; margin-bottom: 3pt; line-height: 1.4; }
+  .pg-line b  { font-weight: 700; }
+  .pg-line em { color: #444; font-style: italic; }
+  .pg-divider { border: none; border-top: 1pt dashed #ccc; margin: 5pt 0; }
+
+  /* Footer */
+  .pg-foot {
+    margin-top: 10pt;
+    padding-top: 7pt;
+    border-top: 1pt solid #ccc;
+    font-size: 9pt;
+    color: #555;
+    display: flex;
+    gap: 14pt;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .pg-foot strong { color: #111; }
+  .pg-absent { font-size: 9pt; color: #999; font-style: italic; margin-left: auto; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-icon">⚾</div>
+    <div>
+      <div class="header-title">Bronco Braves — Practice Planner</div>
+      <div class="header-sub">Station rotation manager · 11–12u</div>
+    </div>
+    <button class="btn-print" onclick="printPlan()" style="margin-left:auto;">🖨️ Print / Export</button>
+  </div>
+  <div class="main-grid">
+    <div class="left-col">
+      <!-- Coaches -->
+      <div class="panel" id="coaches-panel">
+        <div class="panel-title">Coaches</div>
+        <div class="coach-list" id="coach-list"></div>
+        <div class="add-coach-form">
+          <input type="text" id="new-coach-name" placeholder="Coach name..." />
+          <input type="text" id="new-coach-role" placeholder="Role (optional)..." />
+          <button class="btn-primary" onclick="addCoach()">+ Add Coach</button>
+        </div>
+      </div>
+      <!-- Roster -->
+      <div class="panel">
+        <div class="panel-title">Roster</div>
+        <div class="roster-list" id="roster-list"></div>
+        <div class="roster-footer">
+          <span id="present-count"><strong>12</strong> present · <strong>0</strong> absent</span><br>
+          <span>Drag players to stations →</span>
+        </div>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="rotation-tabs" id="rotation-tabs"></div>
+      <div class="label-row">
+        <span class="tag">Label:</span>
+        <input type="text" id="rot-label-input" style="width:200px;font-weight:700;padding:4px 10px;" oninput="updateRotLabel(this.value)" />
+        <span class="assign-count" id="assign-count">0 / 12 assigned</span>
+      </div>
+      <div class="timing-bar" id="timing-bar"></div>
+      <div class="station-grid" id="station-grid"></div>
+      <div id="status-banner"></div>
+    </div>
+  </div>
+</div>
+<div id="print-output"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const ROSTER = [
+  { name: "J. Reinhardt", number: 24 },
+  { name: "H. Reinhardt", number: 23 },
+  { name: "B. Cox",       number: 67 },
+  { name: "R. Sullivan",  number: 7  },
+  { name: "G. Williams",  number: 44 },
+  { name: "C. Coleman",   number: 4  },
+  { name: "M. Cage",      number: 9  },
+  { name: "M. Warren",    number: 8  },
+  { name: "N. Crosby",    number: 27 },
+  { name: "G. Sprague",   number: 99 },
+  { name: "F. Butler",    number: 2  },
+  { name: "L. Fraser",    number: 18 },
+];
+
+const ST_COLORS = [
+  { bg: "#0057b8", light: "#ddeeff" },
+  { bg: "#25282a", light: "#e8e8e8" },
+  { bg: "#5b6770", light: "#eef0f1" },
+  { bg: "#2e7d32", light: "#e8f5e9" },
+  { bg: "#7b1fa2", light: "#f3e5f5" },
+  { bg: "#c62828", light: "#ffebee" },
+];
+
+let players = ROSTER.map(r => ({ ...r, absent: false }));
+let coaches = [
+  { id: 1, name: "Matt",   role: "" },
+  { id: 2, name: "Will",   role: "" },
+  { id: 3, name: "Zach",   role: "" },
+  { id: 4, name: "Goldy",  role: "" },
+  { id: 5, name: "Darren", role: "" },
+  { id: 6, name: "Billy",  role: "" },
+];
+let coachIdCounter = 7;
+
+function makeStation(name) {
+  return { name: name || "New Station", coaches: [{ name: "", role: "" }], note: "", players: [] };
+}
+function makeRotation(n) {
+  return { id: n, label: "Rotation " + n, teach: 3, drill: 15, trans: 2, stations: [makeStation("Hitting"), makeStation("Fielding"), makeStation("Baserunning")] };
+}
+
+let rotations = [makeRotation(1)];
+let activeRot = 0;
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function rot() { return rotations[activeRot]; }
+
+function assignedInRot() {
+  return rot().stations.flatMap(s => s.players);
+}
+
+function assignedCoachNames() {
+  return rot().stations.flatMap(s => s.coaches.map(c => c.name)).filter(Boolean);
+}
+
+function presentNames() {
+  return players.filter(p => !p.absent).map(p => p.name);
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  renderCoaches();
+  renderRoster();
+  renderRotationTabs();
+  renderLabelRow();
+  renderTimingBar();
+  renderStationGrid();
+  renderStatusBanner();
+}
+
+// Coaches panel
+function renderCoaches() {
+  const assigned = assignedCoachNames();
+  const el = document.getElementById('coach-list');
+  el.innerHTML = '';
+  coaches.forEach(c => {
+    const isAssigned = assigned.includes(c.name);
+    const div = document.createElement('div');
+    div.className = 'coach-card' + (isAssigned ? ' assigned' : '');
+    div.innerHTML = `
+      <div class="coach-card-inner">
+        <div class="coach-avatar ${isAssigned ? 'assigned' : ''}">${c.name.charAt(0) || '?'}</div>
+        <div class="coach-fields">
+          <input value="${esc(c.name)}" placeholder="Name..." oninput="updateCoachField(${c.id},'name',this.value)" style="font-weight:700;font-size:13px;" />
+          <input class="role" value="${esc(c.role)}" placeholder="Role / title..." oninput="updateCoachField(${c.id},'role',this.value)" style="font-size:11px;color:#5b6770;" />
+        </div>
+        ${isAssigned ? '<span class="coach-check">✓</span>' : ''}
+        <button class="icon-btn" onclick="removeCoach(${c.id})">×</button>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+// Roster panel
+function renderRoster() {
+  const assigned = assignedInRot();
+  const el = document.getElementById('roster-list');
+  el.innerHTML = '';
+  players.forEach(p => {
+    const inStation = assigned.includes(p.name);
+    const div = document.createElement('div');
+    div.className = 'player-row' + (p.absent ? ' absent' : inStation ? ' assigned' : '');
+    if (!p.absent) {
+      div.draggable = true;
+      div.addEventListener('dragstart', e => e.dataTransfer.setData('player', p.name));
+    }
+    div.innerHTML = `
+      <span class="player-number">${p.number}</span>
+      <span class="player-name${p.absent ? ' absent' : ''}">${esc(p.name)}</span>
+      ${inStation && !p.absent ? '<span class="player-check">✓</span>' : ''}
+      <button class="icon-btn" title="${p.absent ? 'Mark present' : 'Mark absent'}" onclick="toggleAbsent('${esc(p.name)}')">${p.absent ? '+' : '✕'}</button>`;
+    el.appendChild(div);
+  });
+  const present = players.filter(p => !p.absent).length;
+  const absent = players.filter(p => p.absent).length;
+  document.getElementById('present-count').innerHTML = `<strong>${present}</strong> present · <strong>${absent}</strong> absent`;
+}
+
+// Rotation tabs
+function renderRotationTabs() {
+  const el = document.getElementById('rotation-tabs');
+  el.innerHTML = '';
+  rotations.forEach((r, i) => {
+    const grp = document.createElement('div');
+    grp.className = 'tab-group';
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === activeRot ? ' active' : '') + (rotations.length > 1 ? ' has-del' : '');
+    btn.textContent = r.label;
+    btn.onclick = () => { activeRot = i; render(); };
+    grp.appendChild(btn);
+    if (rotations.length > 1) {
+      const del = document.createElement('button');
+      del.className = 'tab-del' + (i === activeRot ? ' active' : '');
+      del.textContent = '×';
+      del.onclick = () => deleteRotation(i);
+      grp.appendChild(del);
+    }
+    el.appendChild(grp);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn-dark';
+  addBtn.textContent = '+ Add Rotation';
+  addBtn.onclick = addRotation;
+  el.appendChild(addBtn);
+}
+
+// Label row
+function renderLabelRow() {
+  document.getElementById('rot-label-input').value = rot().label;
+  const assigned = assignedInRot().length;
+  const present = presentNames().length;
+  document.getElementById('assign-count').textContent = `${assigned} / ${present} assigned`;
+}
+
+// Station grid
+function renderStationGrid() {
+  const r = rot();
+  const cols = Math.min(r.stations.length, 3);
+  const grid = document.getElementById('station-grid');
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  grid.innerHTML = '';
+
+  r.stations.forEach((st, si) => {
+    const color = ST_COLORS[si % ST_COLORS.length];
+    const card = document.createElement('div');
+    card.className = 'station-card';
+    card.style.setProperty('--light', color.light);
+
+    card.addEventListener('dragover', e => { e.preventDefault(); card.style.borderColor = color.bg; card.style.boxShadow = `0 0 0 4px ${color.light}`; });
+    card.addEventListener('dragleave', () => { card.style.borderColor = '#dde0e3'; card.style.boxShadow = '0 1px 4px rgba(0,0,0,0.07)'; });
+    card.addEventListener('drop', e => {
+      e.preventDefault();
+      card.style.borderColor = '#dde0e3';
+      card.style.boxShadow = '0 1px 4px rgba(0,0,0,0.07)';
+      const player = e.dataTransfer.getData('player');
+      if (player) assignPlayer(player, si);
+    });
+
+    // Header
+    const hdr = document.createElement('div');
+    hdr.className = 'station-header';
+    hdr.style.background = color.bg;
+    hdr.innerHTML = `
+      <div class="station-num">${si + 1}</div>
+      <input value="${esc(st.name)}" oninput="updateStationName(${si},this.value)" style="background:transparent;border:none;color:#fff;font-weight:700;font-size:15px;flex:1;min-width:0;padding:0;" />
+      ${r.stations.length > 1 ? `<button class="station-remove" onclick="removeStation(${si})">×</button>` : ''}`;
+    card.appendChild(hdr);
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'station-body';
+
+    // Coaches section
+    const coachSec = document.createElement('div');
+    coachSec.innerHTML = `<div class="coaches-header">
+      <span class="label" style="margin-bottom:0">Coaches</span>
+      <button class="btn-add-coach" style="background:${color.bg}" onclick="addCoachSlot(${si})">+ Add</button>
+    </div>`;
+    const slots = document.createElement('div');
+    slots.className = 'coach-slots';
+    st.coaches.forEach((sc, ci) => {
+      const slot = document.createElement('div');
+      slot.className = 'coach-slot';
+      const opts = coaches.map(c => `<option value="${esc(c.name)}" ${sc.name === c.name ? 'selected' : ''}>${esc(c.name)}${c.role ? ' (' + esc(c.role) + ')' : ''}</option>`).join('');
+      slot.innerHTML = `
+        <div class="coach-slot-top">
+          <select onchange="updateStationCoach(${si},${ci},this.value)">
+            <option value="">— Select coach —</option>
+            ${opts}
+          </select>
+          ${st.coaches.length > 1 ? `<button class="icon-btn" onclick="removeCoachSlot(${si},${ci})">×</button>` : ''}
+        </div>
+        ${sc.name ? `<input class="coach-role-input" placeholder="Role at this station..." value="${esc(sc.role)}" oninput="updateStationCoachRole(${si},${ci},this.value)" />` : ''}`;
+      slots.appendChild(slot);
+    });
+    coachSec.appendChild(slots);
+    body.appendChild(coachSec);
+
+    // Drill / activity
+    const drillSec = document.createElement('div');
+    drillSec.innerHTML = `<span class="label">Drill / Activity</span>
+      <textarea rows="2" placeholder="Describe the drill or activity..." oninput="updateStationNote(${si},this.value)">${esc(st.note)}</textarea>`;
+    body.appendChild(drillSec);
+
+    // Players drop zone
+    const playerSec = document.createElement('div');
+    const dropZone = document.createElement('div');
+    dropZone.className = 'drop-zone';
+    dropZone.style.background = color.light;
+    playerSec.innerHTML = `<span class="label">Players (${st.players.length})</span>`;
+    if (st.players.length === 0) {
+      dropZone.innerHTML = '<span class="drop-zone-empty">Drag players here</span>';
+    } else {
+      st.players.forEach(p => {
+        const chip = document.createElement('span');
+        chip.className = 'player-chip';
+        chip.style.background = color.bg;
+        chip.innerHTML = `${esc(p)} <button onclick="removePlayer('${esc(p)}',${si})">×</button>`;
+        dropZone.appendChild(chip);
+      });
+    }
+    playerSec.appendChild(dropZone);
+    body.appendChild(playerSec);
+
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+
+  // Add station tile
+  const addTile = document.createElement('div');
+  addTile.className = 'add-station-tile';
+  addTile.innerHTML = '<span style="font-size:18px;line-height:1">+</span> Add Station';
+  addTile.onclick = addStation;
+  grid.appendChild(addTile);
+}
+
+// Status banner
+function renderStatusBanner() {
+  const present = presentNames();
+  const assigned = assignedInRot();
+  const unassigned = present.filter(p => !assigned.includes(p));
+  const el = document.getElementById('status-banner');
+  if (unassigned.length > 0) {
+    el.innerHTML = `<div class="banner banner-warn"><strong>Not yet assigned:</strong> ${unassigned.map(esc).join(', ')}</div>`;
+  } else if (present.length > 0) {
+    el.innerHTML = `<div class="banner banner-ok">✓ All present players are assigned</div>`;
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+function toggleAbsent(name) {
+  players = players.map(p => p.name === name ? { ...p, absent: !p.absent } : p);
+  render();
+}
+
+function assignPlayer(player, stIdx) {
+  rot().stations = rot().stations.map((s, i) => ({
+    ...s,
+    players: i === stIdx
+      ? (s.players.includes(player) ? s.players : [...s.players, player])
+      : s.players.filter(p => p !== player)
+  }));
+  render();
+}
+
+function removePlayer(player, stIdx) {
+  rot().stations[stIdx].players = rot().stations[stIdx].players.filter(p => p !== player);
+  render();
+}
+
+function updateStationName(si, val) { rot().stations[si].name = val; renderCoaches(); renderRotationTabs(); }
+function updateStationNote(si, val) { rot().stations[si].note = val; }
+function updateStationCoach(si, ci, val) { rot().stations[si].coaches[ci].name = val; render(); }
+function updateStationCoachRole(si, ci, val) { rot().stations[si].coaches[ci].role = val; }
+
+function addCoachSlot(si) { rot().stations[si].coaches.push({ name: "", role: "" }); render(); }
+function removeCoachSlot(si, ci) { rot().stations[si].coaches.splice(ci, 1); render(); }
+
+function addStation() {
+  rot().stations.push(makeStation());
+  render();
+}
+function removeStation(si) {
+  if (rot().stations.length <= 1) return;
+  rot().stations.splice(si, 1);
+  render();
+}
+
+function addRotation() {
+  const n = rotations.length + 1;
+  rotations.push(makeRotation(n));
+  activeRot = rotations.length - 1;
+  render();
+  renderTimingTotal();
+}
+function deleteRotation(i) {
+  if (rotations.length <= 1) return;
+  rotations.splice(i, 1);
+  activeRot = Math.min(activeRot, rotations.length - 1);
+  render();
+  renderTimingTotal();
+}
+function updateRotLabel(val) { rot().label = val; renderRotationTabs(); }
+
+function addCoach() {
+  const name = document.getElementById('new-coach-name').value.trim();
+  if (!name) return;
+  const role = document.getElementById('new-coach-role').value.trim();
+  coaches.push({ id: coachIdCounter++, name, role });
+  document.getElementById('new-coach-name').value = '';
+  document.getElementById('new-coach-role').value = '';
+  render();
+}
+function removeCoach(id) {
+  const name = (coaches.find(c => c.id === id) || {}).name;
+  coaches = coaches.filter(c => c.id !== id);
+  if (name) {
+    rotations.forEach(r => r.stations.forEach(s => {
+      s.coaches = s.coaches.map(c => c.name === name ? { ...c, name: "" } : c);
+    }));
+  }
+  render();
+}
+function updateCoachField(id, field, val) {
+  const coach = coaches.find(c => c.id === id);
+  if (!coach) return;
+  const oldName = coach.name;
+  coach[field] = val;
+  if (field === 'name' && oldName) {
+    rotations.forEach(r => r.stations.forEach(s => {
+      s.coaches = s.coaches.map(c => c.name === oldName ? { ...c, name: val } : c);
+    }));
+  }
+  renderCoaches();
+}
+
+// ─── TIMING ──────────────────────────────────────────────────────────────────
+function renderTimingBar() {
+  const r = rot();
+  // Calculate session total across all rotations
+  let total = 0;
+  rotations.forEach((rx, ri) => {
+    total += rx.teach + rx.drill + (ri < rotations.length - 1 ? rx.trans : 0);
+  });
+  const hours = Math.floor(total / 60), mins = total % 60;
+  const totalStr = hours > 0 ? hours + 'h ' + mins + 'm' : total + ' min';
+
+  const el = document.getElementById('timing-bar');
+  el.innerHTML = `
+    <div class="timing-segment">
+      <span class="timing-icon">📋</span>
+      <div>
+        <div class="timing-label">Teaching</div>
+        <div class="timing-input-wrap">
+          <input type="number" class="timing-input" value="${r.teach}" min="0" max="60"
+            oninput="updateTiming('teach', this.value)" />
+          <span class="timing-unit">min</span>
+        </div>
+      </div>
+    </div>
+    <div class="timing-segment">
+      <span class="timing-icon">⚾</span>
+      <div>
+        <div class="timing-label">Drill Time</div>
+        <div class="timing-input-wrap">
+          <input type="number" class="timing-input" value="${r.drill}" min="0" max="120"
+            oninput="updateTiming('drill', this.value)" />
+          <span class="timing-unit">min</span>
+        </div>
+      </div>
+    </div>
+    <div class="timing-segment">
+      <span class="timing-icon">🔄</span>
+      <div>
+        <div class="timing-label">Transition</div>
+        <div class="timing-input-wrap">
+          <input type="number" class="timing-input" value="${r.trans}" min="0" max="30"
+            oninput="updateTiming('trans', this.value)" />
+          <span class="timing-unit">min</span>
+        </div>
+      </div>
+    </div>
+    <div class="timing-total">
+      <div>
+        <div class="timing-total-label">Session Total</div>
+        <div class="timing-total-value">${totalStr}</div>
+      </div>
+      <div class="timing-total-sub">${rotations.length} rotation${rotations.length !== 1 ? 's' : ''}<br>${r.teach}+${r.drill}+${r.trans} this rotation</div>
+    </div>`;
+}
+
+function updateTiming(field, val) {
+  rot()[field] = parseInt(val) || 0;
+  renderTimingBar();
+}
+
+// keep old name as alias so addRotation/deleteRotation calls still work
+function renderTimingTotal() { renderTimingBar(); }
+
+// ─── PRINT / EXPORT ──────────────────────────────────────────────────────────
+function printPlan() {
+  const toStr = m => { const h = Math.floor(m/60), mn = m%60; return h > 0 ? h+'h '+mn+'m' : m+' min'; };
+  const numRot = rotations.length;
+  let total = 0;
+  rotations.forEach((rx, ri) => { total += rx.teach + rx.drill + (ri < numRot - 1 ? rx.trans : 0); });
+  const totalStr = toStr(total);
+  const dateStr  = new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  const absent   = players.filter(p => p.absent).map(p => p.name);
+
+  // Build timing sub-line: show per-rotation breakdown if they differ, else single line
+  const allSame = rotations.every(r => r.teach === rotations[0].teach && r.drill === rotations[0].drill && r.trans === rotations[0].trans);
+  const timingSub = allSame
+    ? `${rotations[0].teach} min teach + ${rotations[0].drill} min drill + ${rotations[0].trans} min transition`
+    : rotations.map((r,ri) => `${esc(r.label)}: ${r.teach}+${r.drill}${ri<numRot-1&&r.trans>0?'+'+r.trans:''}min`).join(' &nbsp;·&nbsp; ');
+
+  let html = `<div class="pg">`;
+
+  // ── Header ──
+  html += `<div class="pg-head">
+    <div>
+      <h1>Bronco Braves — Practice Plan</h1>
+      <p class="sub">11–12u &nbsp;·&nbsp; ${numRot} Rotation${numRot !== 1 ? 's' : ''} &nbsp;·&nbsp; ${dateStr}</p>
+    </div>
+    <div class="pg-head-right">
+      <div class="tot">${totalStr}</div>
+      <div class="tot-sub">${timingSub}</div>
+    </div>
+  </div>`;
+
+  // ── Rotations ──
+  rotations.forEach((r, ri) => {
+    const isLast  = ri === numRot - 1;
+    const teach = r.teach, drill = r.drill, trans = r.trans;
+    const rotTotal = teach + drill + (isLast ? 0 : trans);
+    const timeNote = `${teach} min teach  ·  ${drill} min drill${!isLast && trans > 0 ? '  ·  ' + trans + ' min transition' : ''}  =  ${toStr(rotTotal)}`;
+
+    html += `<div class="pg-rot">
+      <div class="pg-rot-head">
+        <span class="rname">${esc(r.label)}</span>
+        <span class="rtime">${timeNote}</span>
+      </div>
+      <div class="pg-stations">`;
+
+    r.stations.forEach(st => {
+      const activeCoaches = st.coaches.filter(c => c.name);
+      html += `<div class="pg-st">
+        <div class="pg-st-name">${esc(st.name)}</div>`;
+
+      activeCoaches.forEach(c => {
+        html += `<div class="pg-line"><b>${esc(c.name)}</b>${c.role ? ' <em>— ' + esc(c.role) + '</em>' : ''}</div>`;
+      });
+
+      if (st.note) {
+        html += `<hr class="pg-divider"><div class="pg-line"><em>${esc(st.note)}</em></div>`;
+      }
+
+      if (st.players.length > 0) {
+        html += `<hr class="pg-divider"><div class="pg-line"><b>Players (${st.players.length}):</b> ${st.players.map(esc).join(', ')}</div>`;
+      } else {
+        html += `<hr class="pg-divider"><div class="pg-line" style="color:#999;font-style:italic;">No players assigned</div>`;
+      }
+
+      html += `</div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  // ── Footer ──
+  html += `<div class="pg-foot">
+    <div><strong>Session total:</strong> ${totalStr}</div>`;
+
+  rotations.forEach((rx, ri) => {
+    const rt = rx.teach + rx.drill + (ri < numRot-1 ? rx.trans : 0);
+    html += `<div><strong>${esc(rx.label)}:</strong> ${toStr(rt)}</div>`;
+  });
+
+  if (absent.length > 0) {
+    html += `<span class="pg-absent">Absent: ${absent.map(esc).join(', ')}</span>`;
+  }
+
+  html += `</div></div>`;
+
+  document.getElementById('print-output').innerHTML = html;
+  window.print();
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
